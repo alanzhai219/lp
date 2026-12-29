@@ -43,6 +43,16 @@ six-bit scale/min quantization and fp16 conversion; the decoder follows
 `dequantize_row_q4_K`. Non-finite inputs and fp16 scale overflow are rejected
 instead of invoking undefined or unusable reference behavior.
 
+The optional `inc_ext/nf4.hpp` provides `lp::ConvertNF4` and scalar `lp::nf4`
+following OpenVINO's NF4 implementation. Add both `inc/` and `inc_ext/` to the
+include path. `lp::ConvertNF4` implements the 16-entry QLoRA/OpenVINO lookup
+table and midpoint decision tree via `dequantize()`, `quantize()`, `pack()`,
+and `unpack()` (even elements in the low nibble, odd in the high nibble;
+integral `unpack()`/`pack()` operate on raw 4-bit codes while floating-point
+types quantize/dequantize). `lp::nf4` wraps a single 4-bit NF4 code with
+`from_bits()`, `to_bits()`, `operator float()`, arithmetic operators, and
+`std::numeric_limits<lp::nf4>`.
+
 Run the standalone smoke test with a C++17 compiler and the `inc/` include
 directory. OpenVINO's attribute serialization adapters are intentionally not
 part of this independent API.
